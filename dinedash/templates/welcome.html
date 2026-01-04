@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineDash - Restaurant Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #242424;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #333333;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .logo-text {
+            font-size: 48px;
+            font-weight: 700;
+        }
+        
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 18px;
+            margin-bottom: 60px;
+        }
+        
+        .cards {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 320px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+        
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 24px;
+        }
+        
+        .card h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        
+        .card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--border);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-header h2 {
+            font-size: 24px;
+        }
+        
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .success-screen {
+            display: none;
+            text-align: center;
+        }
+        
+        .success-screen.show {
+            display: block;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 24px;
+        }
+        
+        .party-code {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .party-code label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .party-code .code {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: var(--accent);
+        }
+        
+        .info-box {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            text-align: left;
+        }
+        
+        .info-box p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .info-box strong {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">🍕</div>
+            <span class="logo-text">DineDash</span>
+        </div>
+        <p class="tagline">AI-Powered Restaurant Management System</p>
+        
+        <div class="cards">
+            <div class="card" onclick="openModal('create-modal')">
+                <div class="card-icon">🏪</div>
+                <h2>Create Restaurant</h2>
+                <p>Set up a new restaurant with AI phone ordering and multi-terminal sync</p>
+            </div>
+            
+            <div class="card" onclick="openModal('join-modal')">
+                <div class="card-icon">🔗</div>
+                <h2>Join with Code</h2>
+                <p>Connect to an existing restaurant using a party code</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create Restaurant Modal -->
+    <div class="modal" id="create-modal">
+        <div class="modal-content">
+            <div id="create-form-section">
+                <div class="modal-header">
+                    <h2>Create Restaurant</h2>
+                    <button class="modal-close" onclick="closeModal('create-modal')">&times;</button>
+                </div>
+                
+                <div class="error" id="create-error"></div>
+                
+                <form id="create-form" onsubmit="createRestaurant(event)">
+                    <div class="form-group">
+                        <label>Restaurant Name *</label>
+                        <input type="text" id="restaurant-name" placeholder="e.g., Bella Italia" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Server URL (ngrok) *</label>
+                        <input type="text" id="server-url" placeholder="https://xxxx.ngrok-free.app" required>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;">
+                            Run <code style="background: var(--bg-secondary); padding: 2px 6px; border-radius: 4px;">ngrok http 8000</code> and paste the URL here.
+                        </p>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="create-btn">Create Restaurant</button>
+                </form>
+                
+                <div class="loading" id="create-loading">
+                    <div class="spinner"></div>
+                    <span>Setting up your restaurant...</span>
+                </div>
+            </div>
+            
+            <div class="success-screen" id="create-success">
+                <div class="success-icon">✓</div>
+                <h2>Restaurant Created!</h2>
+                
+                <div class="party-code">
+                    <label>Your Party Code</label>
+                    <div class="code" id="new-party-code">------</div>
+                </div>
+                
+                <div class="info-box">
+                    <p><strong>Phone Number:</strong> <span id="new-phone">Loading...</span></p>
+                    <p><strong>Share the party code</strong> with other terminals to connect them to your restaurant.</p>
+                </div>
+                
+                <button class="btn" onclick="goToDashboard()">Open Dashboard</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Join Restaurant Modal -->
+    <div class="modal" id="join-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Join Restaurant</h2>
+                <button class="modal-close" onclick="closeModal('join-modal')">&times;</button>
+            </div>
+            
+            <div class="error" id="join-error"></div>
+            
+            <form id="join-form" onsubmit="joinRestaurant(event)">
+                <div class="form-group">
+                    <label>Party Code *</label>
+                    <input type="text" id="party-code" placeholder="Enter 6-character code" 
+                           maxlength="6" style="text-transform: uppercase; letter-spacing: 4px; text-align: center; font-size: 20px;" required>
+                </div>
+                
+                <button type="submit" class="btn" id="join-btn">Join Restaurant</button>
+            </form>
+            
+            <div class="loading" id="join-loading">
+                <div class="spinner"></div>
+                <span>Connecting to restaurant...</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            // Reset forms
+            document.querySelectorAll('.error').forEach(e => e.classList.remove('show'));
+            document.querySelectorAll('.loading').forEach(e => e.classList.remove('show'));
+            document.getElementById('create-form-section').style.display = 'block';
+            document.getElementById('create-success').classList.remove('show');
+        }
+        
+        async function createRestaurant(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('restaurant-name').value;
+            const serverUrl = document.getElementById('server-url').value.trim().replace(/\/$/, ''); // Remove trailing slash
+            
+            // Show loading
+            document.getElementById('create-btn').disabled = true;
+            document.getElementById('create-loading').classList.add('show');
+            document.getElementById('create-error').classList.remove('show');
+            
+            try {
+                const response = await fetch('/api/restaurant/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        server_url: serverUrl
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Store credentials in localStorage for this session
+                    localStorage.setItem('party_code', data.party_code);
+                    localStorage.setItem('restaurant_id', data.restaurant_id);
+                    localStorage.setItem('restaurant_name', data.restaurant_name);
+                    
+                    // Show success
+                    document.getElementById('create-form-section').style.display = 'none';
+                    document.getElementById('create-success').classList.add('show');
+                    document.getElementById('new-party-code').textContent = data.party_code;
+                    document.getElementById('new-phone').textContent = data.phone_number || 'Not configured';
+                    
+                    // Show warning if no server URL
+                    if (!data.tools_configured) {
+                        document.getElementById('new-phone').textContent += ' (Phone orders will NOT work - no server URL provided)';
+                    }
+                } else {
+                    throw new Error(data.error || 'Failed to create restaurant');
+                }
+            } catch (error) {
+                document.getElementById('create-error').textContent = error.message;
+                document.getElementById('create-error').classList.add('show');
+            } finally {
+                document.getElementById('create-btn').disabled = false;
+                document.getElementById('create-loading').classList.remove('show');
+            }
+        }
+        
+        async function joinRestaurant(e) {
+            e.preventDefault();
+            
+            const code = document.getElementById('party-code').value.toUpperCase();
+            
+            // Show loading
+            document.getElementById('join-btn').disabled = true;
+            document.getElementById('join-loading').classList.add('show');
+            document.getElementById('join-error').classList.remove('show');
+            
+            try {
+                const response = await fetch(`/api/restaurant/join/${code}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Store in localStorage
+                    localStorage.setItem('party_code', data.party_code);
+                    localStorage.setItem('restaurant_id', data.restaurant_id);
+                    localStorage.setItem('restaurant_name', data.restaurant_name);
+                    
+                    // Go to dashboard
+                    window.location.href = '/dashboard';
+                } else {
+                    throw new Error(data.error || 'Invalid party code');
+                }
+            } catch (error) {
+                document.getElementById('join-error').textContent = error.message;
+                document.getElementById('join-error').classList.add('show');
+            } finally {
+                document.getElementById('join-btn').disabled = false;
+                document.getElementById('join-loading').classList.remove('show');
+            }
+        }
+        
+        function goToDashboard() {
+            window.location.href = '/dashboard';
+        }
+        
+        // Check if already connected
+        document.addEventListener('DOMContentLoaded', () => {
+            const partyCode = localStorage.getItem('party_code');
+            if (partyCode) {
+                // Verify the code is still valid
+                fetch(`/api/restaurant/join/${partyCode}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = '/dashboard';
+                        } else {
+                            localStorage.clear();
+                        }
+                    })
+                    .catch(() => localStorage.clear());
+            }
+        });
+    </script>
+</body>
+</html>

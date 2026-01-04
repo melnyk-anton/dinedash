@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineDash - Restaurant Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #242424;
+            --bg-hover: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #333333;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .header-date {
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            width: 250px;
+        }
+        
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+            width: 100%;
+        }
+        
+        .search-box input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        /* Filter tabs */
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+        
+        .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        /* Order grid */
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .order-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .customer-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .customer-phone {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .order-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-pending {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+        
+        .badge-preparing {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+        
+        .badge-ready {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+        
+        .badge-completed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+        
+        .badge-cancelled {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+        
+        .order-meta {
+            display: flex;
+            gap: 16px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        
+        .order-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .order-items {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+        
+        .order-items-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .order-items-header span:first-child {
+            color: var(--text-secondary);
+        }
+        
+        .order-items-header span:last-child {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: black;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        /* Form styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        /* Menu management */
+        .menu-grid {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .menu-category {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .menu-category h3 {
+            text-transform: capitalize;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .menu-item-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .menu-item-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .menu-item-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .menu-item-price {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .menu-item-actions {
+            display: flex;
+            gap: 4px;
+        }
+        
+        /* Reservations */
+        .reservation-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .reservation-info p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        
+        /* Add button */
+        .add-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 28px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            transition: all 0.2s;
+        }
+        
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* Panel visibility */
+        .panel {
+            display: none;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        /* Order item selector in modal */
+        .item-selector {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .item-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+        
+        .item-option:hover {
+            background: var(--bg-hover);
+        }
+        
+        .item-option.selected {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--accent);
+        }
+        
+        .selected-items {
+            margin-top: 16px;
+        }
+        
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .selected-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        
+        .remove-item {
+            color: var(--danger);
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🍕</div>
+                <span class="logo-text">DineDash</span>
+            </div>
+            
+            <nav>
+                <div class="nav-item active" onclick="showPanel('orders')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    Order List
+                </div>
+                <div class="nav-item" onclick="showPanel('reservations')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Reservations
+                </div>
+                <div class="nav-item" onclick="showPanel('menu')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Menu
+                </div>
+            </nav>
+            
+            <div style="position: absolute; bottom: 20px; left: 20px; right: 20px;">
+                <div style="background: var(--bg-hover); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                    <div style="color: var(--text-secondary); font-size: 11px; margin-bottom: 4px;">PARTY CODE</div>
+                    <div id="sidebar-party-code" style="font-size: 18px; font-weight: 600; letter-spacing: 2px; color: var(--accent);">------</div>
+                </div>
+                <button onclick="logout()" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 13px;">
+                    Disconnect
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main content -->
+        <div class="main">
+            <!-- Orders Panel -->
+            <div id="orders-panel" class="panel active">
+                <div class="header">
+                    <div>
+                        <h1>Order List</h1>
+                        <p class="header-date" id="current-date"></p>
+                    </div>
+                    <div class="search-box">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" placeholder="Search..." id="order-search" onkeyup="filterOrders()">
+                    </div>
+                </div>
+                
+                <div class="filters">
+                    <button class="filter-btn active" onclick="filterByStatus('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterByStatus('pending', this)">New Orders</button>
+                    <button class="filter-btn" onclick="filterByStatus('preparing', this)">On Cook</button>
+                    <button class="filter-btn" onclick="filterByStatus('completed', this)">Completed</button>
+                </div>
+                
+                <div class="order-grid" id="orders-grid">
+                    <!-- Orders loaded here -->
+                </div>
+            </div>
+            
+            <!-- Reservations Panel -->
+            <div id="reservations-panel" class="panel">
+                <div class="header">
+                    <div>
+                        <h1>Reservations</h1>
+                        <p class="header-date">Upcoming bookings</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('reservation-modal')">+ New Reservation</button>
+                </div>
+                
+                <div id="reservations-list">
+                    <!-- Reservations loaded here -->
+                </div>
+            </div>
+            
+            <!-- Menu Panel -->
+            <div id="menu-panel" class="panel">
+                <div class="header">
+                    <div>
+                        <h1>Menu Management</h1>
+                        <p class="header-date">Add, edit, or remove items</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('menu-item-modal')">+ Add Item</button>
+                </div>
+                
+                <div class="menu-grid" id="menu-grid">
+                    <!-- Menu loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Order Button -->
+    <button class="add-btn" onclick="openModal('order-modal')" title="New Order">+</button>
+    
+    <!-- New Order Modal -->
+    <div class="modal" id="order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Order</h2>
+                <button class="modal-close" onclick="closeModal('order-modal')">&times;</button>
+            </div>
+            <form id="order-form" onsubmit="submitOrder(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" id="order-customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="order-customer-phone">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Order Type</label>
+                        <select id="order-type">
+                            <option value="dine-in">Dine In</option>
+                            <option value="takeout">Takeout</option>
+                            <option value="delivery">Delivery</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Table Number</label>
+                        <input type="number" id="order-table">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Add Items</label>
+                    <div class="item-selector" id="item-selector">
+                        <!-- Menu items loaded here -->
+                    </div>
+                </div>
+                
+                <div class="selected-items" id="selected-items">
+                    <!-- Selected items appear here -->
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="order-notes" rows="2"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Order</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- New Reservation Modal -->
+    <div class="modal" id="reservation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Reservation</h2>
+                <button class="modal-close" onclick="closeModal('reservation-modal')">&times;</button>
+            </div>
+            <form id="reservation-form" onsubmit="submitReservation(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" id="res-customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="text" id="res-customer-phone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="res-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" id="res-time" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Party Size *</label>
+                    <input type="number" id="res-party-size" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="res-notes" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Reservation</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Menu Item Modal -->
+    <div class="modal" id="menu-item-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="menu-modal-title">Add Menu Item</h2>
+                <button class="modal-close" onclick="closeModal('menu-item-modal')">&times;</button>
+            </div>
+            <form id="menu-item-form" onsubmit="submitMenuItem(event)">
+                <input type="hidden" id="menu-item-id">
+                <div class="form-group">
+                    <label>Item Name *</label>
+                    <input type="text" id="menu-item-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="menu-item-description" rows="2"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price *</label>
+                        <input type="number" step="0.01" id="menu-item-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="menu-item-category" required>
+                            <option value="appetizers">Appetizers</option>
+                            <option value="main">Main Course</option>
+                            <option value="drinks">Drinks</option>
+                            <option value="desserts">Desserts</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Item</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        let menuItems = [];
+        let selectedOrderItems = [];
+        let allOrders = [];
+        let currentStatusFilter = 'all';
+        let restaurantId = null;
+        let restaurantName = null;
+        let partyCode = null;
+        
+        // Helper to add restaurant_id to API calls
+        function apiUrl(endpoint) {
+            const separator = endpoint.includes('?') ? '&' : '?';
+            return `${API_BASE}${endpoint}${separator}restaurant_id=${restaurantId}`;
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if connected to a restaurant
+            restaurantId = localStorage.getItem('restaurant_id');
+            restaurantName = localStorage.getItem('restaurant_name');
+            partyCode = localStorage.getItem('party_code');
+            
+            if (!restaurantId) {
+                window.location.href = '/';
+                return;
+            }
+            
+            // Update UI with restaurant info
+            document.querySelector('.logo-text').textContent = restaurantName || 'DineDash';
+            document.getElementById('sidebar-party-code').textContent = partyCode || '------';
+            
+            const today = new Date();
+            document.getElementById('current-date').textContent = today.toLocaleDateString('en-US', { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+            });
+            
+            // Set default date for reservation
+            document.getElementById('res-date').valueAsDate = today;
+            
+            loadAll();
+        });
+        
+        // Panel switching
+        function showPanel(panel) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(`${panel}-panel`).classList.add('active');
+        }
+        
+        // Modal functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            if (id === 'order-modal') {
+                loadMenuForSelector();
+            }
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            if (id === 'order-modal') {
+                selectedOrderItems = [];
+                renderSelectedItems();
+            }
+            if (id === 'menu-item-modal') {
+                document.getElementById('menu-item-form').reset();
+                document.getElementById('menu-item-id').value = '';
+                document.getElementById('menu-modal-title').textContent = 'Add Menu Item';
+            }
+        }
+        
+        // Load functions
+        async function loadAll() {
+            await loadMenu();
+            await loadOrders();
+            await loadReservations();
+        }
+        
+        async function loadOrders() {
+            try {
+                const response = await fetch(apiUrl('/orders?limit=100'));
+                const data = await response.json();
+                allOrders = data.data || [];
+                renderOrders();
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+        
+        function renderOrders() {
+            const grid = document.getElementById('orders-grid');
+            const search = document.getElementById('order-search').value.toLowerCase();
+            
+            let filtered = allOrders;
+            
+            if (currentStatusFilter !== 'all') {
+                filtered = filtered.filter(o => o.status === currentStatusFilter);
+            }
+            
+            if (search) {
+                filtered = filtered.filter(o => 
+                    o.customer_name.toLowerCase().includes(search) ||
+                    (o.customer_phone && o.customer_phone.includes(search))
+                );
+            }
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>No orders found</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = filtered.map(order => {
+                const statusClass = `badge-${order.status}`;
+                const statusText = order.status === 'pending' ? 'New Order' : 
+                                   order.status === 'preparing' ? 'On Cook' : 
+                                   order.status.charAt(0).toUpperCase() + order.status.slice(1);
+                
+                const date = new Date(order.created_at);
+                const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                const dateStr = date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+                
+                return `
+                    <div class="order-card" data-order-id="${order.id}">
+                        <div class="order-header">
+                            <div>
+                                <div class="customer-name">${order.customer_name}</div>
+                                <div class="customer-phone">${order.customer_phone || 'No phone'}</div>
+                            </div>
+                            <span class="order-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-meta">
+                            <span>🕐 ${timeStr}, ${dateStr}</span>
+                            ${order.table_number ? `<span>🍽️ Table ${order.table_number}</span>` : ''}
+                        </div>
+                        <div class="order-items" id="items-${order.id}">
+                            <div class="order-items-header">
+                                <span>Loading...</span>
+                            </div>
+                        </div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `
+                                <button class="btn btn-warning" onclick="updateStatus('${order.id}', 'preparing')">Start Cooking</button>
+                            ` : ''}
+                            ${order.status === 'preparing' ? `
+                                <button class="btn btn-success" onclick="updateStatus('${order.id}', 'ready')">Mark Ready</button>
+                            ` : ''}
+                            ${order.status === 'ready' ? `
+                                <button class="btn btn-success" onclick="updateStatus('${order.id}', 'completed')">Complete</button>
+                            ` : ''}
+                            ${['pending', 'preparing'].includes(order.status) ? `
+                                <button class="btn btn-danger" onclick="updateStatus('${order.id}', 'cancelled')">Cancel</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Load items for each order
+            filtered.forEach(order => loadOrderItems(order.id));
+        }
+        
+        async function loadOrderItems(orderId) {
+            try {
+                const response = await fetch(apiUrl(`/orders/${orderId}`));
+                const data = await response.json();
+                
+                const container = document.getElementById(`items-${orderId}`);
+                if (!container) return;
+                
+                const items = data.data.items || [];
+                const total = data.data.total_amount || 0;
+                
+                container.innerHTML = `
+                    <div class="order-items-header">
+                        <span>${items.length} Items</span>
+                        <span>$${total.toFixed(2)}</span>
+                    </div>
+                    ${items.map(item => `
+                        <div class="order-item">
+                            <span>${item.quantity} ${item.item_name}</span>
+                            <span>$${(item.quantity * item.price_at_order).toFixed(2)}</span>
+                        </div>
+                    `).join('')}
+                `;
+            } catch (error) {
+                console.error('Error loading order items:', error);
+            }
+        }
+        
+        function filterByStatus(status, btn) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderOrders();
+        }
+        
+        function filterOrders() {
+            renderOrders();
+        }
+        
+        async function updateStatus(orderId, status) {
+            try {
+                await fetch(apiUrl(`/orders/${orderId}/status`), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                loadOrders();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        // Menu functions
+        async function loadMenu() {
+            try {
+                const response = await fetch(apiUrl('/menu'));
+                const data = await response.json();
+                menuItems = data.data || [];
+                renderMenu();
+            } catch (error) {
+                console.error('Error loading menu:', error);
+            }
+        }
+        
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            
+            const categories = {};
+            menuItems.forEach(item => {
+                if (!categories[item.category]) categories[item.category] = [];
+                categories[item.category].push(item);
+            });
+            
+            grid.innerHTML = Object.entries(categories).map(([category, items]) => `
+                <div class="menu-category">
+                    <h3>
+                        ${category}
+                        <span style="color: var(--text-secondary); font-size: 14px; font-weight: normal;">${items.length} items</span>
+                    </h3>
+                    ${items.map(item => `
+                        <div class="menu-item">
+                            <div class="menu-item-info">
+                                <h4>${item.name}</h4>
+                                <p>${item.description || 'No description'}</p>
+                            </div>
+                            <div class="menu-item-right">
+                                <span class="menu-item-price">$${item.price.toFixed(2)}</span>
+                                <div class="menu-item-actions">
+                                    <button class="btn btn-secondary btn-icon" onclick="editMenuItem('${item.id}')">✏️</button>
+                                    <button class="btn btn-danger btn-icon" onclick="deleteMenuItem('${item.id}')">🗑️</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+        
+        function loadMenuForSelector() {
+            const selector = document.getElementById('item-selector');
+            selector.innerHTML = menuItems.map(item => {
+                const escapedName = item.name.replace(/'/g, "\\'");
+                return `
+                    <div class="item-option" onclick="toggleOrderItem('${item.id}', '${escapedName}', ${item.price})">
+                        <span>${item.name}</span>
+                        <span>$${item.price.toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function toggleOrderItem(id, name, price) {
+            const existing = selectedOrderItems.find(i => i.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                selectedOrderItems.push({ id: id, name: name, price: price, quantity: 1 });
+            }
+            renderSelectedItems();
+        }
+        
+        function renderSelectedItems() {
+            const container = document.getElementById('selected-items');
+            if (selectedOrderItems.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            const total = selectedOrderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            container.innerHTML = `
+                <label>Selected Items (Total: $${total.toFixed(2)})</label>
+                ${selectedOrderItems.map((item, idx) => `
+                    <div class="selected-item">
+                        <span>${item.name}</span>
+                        <div class="selected-item-qty">
+                            <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+                            <span class="remove-item" onclick="removeOrderItem(${idx})">✕</span>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        function changeQty(idx, delta) {
+            selectedOrderItems[idx].quantity += delta;
+            if (selectedOrderItems[idx].quantity <= 0) {
+                selectedOrderItems.splice(idx, 1);
+            }
+            renderSelectedItems();
+        }
+        
+        function removeOrderItem(idx) {
+            selectedOrderItems.splice(idx, 1);
+            renderSelectedItems();
+        }
+        
+        async function submitOrder(e) {
+            e.preventDefault();
+            
+            if (selectedOrderItems.length === 0) {
+                alert('Please add at least one item to the order');
+                return;
+            }
+            
+            try {
+                // Create order
+                const orderResponse = await fetch(apiUrl('/orders'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: document.getElementById('order-customer-name').value,
+                        customer_phone: document.getElementById('order-customer-phone').value,
+                        order_type: document.getElementById('order-type').value,
+                        table_number: document.getElementById('order-table').value || null,
+                        notes: document.getElementById('order-notes').value
+                    })
+                });
+                
+                const orderData = await orderResponse.json();
+                const orderId = orderData.order_id;
+                
+                // Add items
+                for (const item of selectedOrderItems) {
+                    await fetch(apiUrl(`/orders/${orderId}/items`), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            menu_item_id: item.id,
+                            quantity: item.quantity
+                        })
+                    });
+                }
+                
+                closeModal('order-modal');
+                document.getElementById('order-form').reset();
+                selectedOrderItems = [];
+                loadOrders();
+            } catch (error) {
+                console.error('Error creating order:', error);
+                alert('Failed to create order');
+            }
+        }
+        
+        // Reservations
+        async function loadReservations() {
+            try {
+                const response = await fetch(apiUrl('/reservations'));
+                const data = await response.json();
+                
+                const container = document.getElementById('reservations-list');
+                
+                if (data.data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><p>No upcoming reservations</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = data.data.map(res => `
+                    <div class="reservation-card">
+                        <div class="reservation-header">
+                            <div>
+                                <strong>${res.customer_name}</strong> - Party of ${res.party_size}
+                                <div class="reservation-info">
+                                    <p>📅 ${res.reservation_date} at ${res.reservation_time}</p>
+                                    <p>📞 ${res.customer_phone}</p>
+                                    ${res.notes ? `<p>📝 ${res.notes}</p>` : ''}
+                                </div>
+                            </div>
+                            <span class="order-badge badge-${res.status === 'confirmed' ? 'ready' : 'cancelled'}">${res.status}</span>
+                        </div>
+                        ${res.status === 'confirmed' ? `
+                            <button class="btn btn-danger" onclick="cancelReservation('${res.id}')">Cancel Reservation</button>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading reservations:', error);
+            }
+        }
+        
+        async function submitReservation(e) {
+            e.preventDefault();
+            
+            try {
+                await fetch(apiUrl('/reservations'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: document.getElementById('res-customer-name').value,
+                        customer_phone: document.getElementById('res-customer-phone').value,
+                        reservation_date: document.getElementById('res-date').value,
+                        reservation_time: document.getElementById('res-time').value,
+                        party_size: parseInt(document.getElementById('res-party-size').value),
+                        notes: document.getElementById('res-notes').value
+                    })
+                });
+                
+                closeModal('reservation-modal');
+                document.getElementById('reservation-form').reset();
+                loadReservations();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to create reservation');
+            }
+        }
+        
+        async function cancelReservation(id) {
+            if (!confirm('Cancel this reservation?')) return;
+            
+            try {
+                await fetch(apiUrl(`/reservations/${id}/cancel`), { method: 'PUT' });
+                loadReservations();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        // Menu management
+        function editMenuItem(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+            
+            document.getElementById('menu-item-id').value = item.id;
+            document.getElementById('menu-item-name').value = item.name;
+            document.getElementById('menu-item-description').value = item.description || '';
+            document.getElementById('menu-item-price').value = item.price;
+            document.getElementById('menu-item-category').value = item.category;
+            document.getElementById('menu-modal-title').textContent = 'Edit Menu Item';
+            
+            openModal('menu-item-modal');
+        }
+        
+        async function submitMenuItem(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('menu-item-id').value;
+            const data = {
+                name: document.getElementById('menu-item-name').value,
+                description: document.getElementById('menu-item-description').value,
+                price: parseFloat(document.getElementById('menu-item-price').value),
+                category: document.getElementById('menu-item-category').value
+            };
+            
+            try {
+                if (id) {
+                    // Update existing
+                    await fetch(apiUrl(`/menu/${id}`), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    // Create new
+                    await fetch(apiUrl('/menu'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                closeModal('menu-item-modal');
+                loadMenu();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to save menu item');
+            }
+        }
+        
+        async function deleteMenuItem(id) {
+            if (!confirm('Delete this menu item?')) return;
+            
+            try {
+                await fetch(apiUrl(`/menu/${id}`), { method: 'DELETE' });
+                loadMenu();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+        
+        // Auto refresh orders every 30 seconds
+        setInterval(loadOrders, 30000);
+    </script>
+</body>
+</html>
