@@ -43,13 +43,14 @@ cp .env.example .env
 
 # Run server
 python server.py
+hgrok http 8000
 ```
 
 ### 4. Create Your Restaurant
 
 1. Open http://localhost:8000
 2. Click "Create Restaurant"
-3. Enter restaurant name and API keys
+3. Enter restaurant name and ngrok URL
 4. Get your **Party Code** (e.g., `ABC123`)
 
 ### 5. Connect Other Terminals
